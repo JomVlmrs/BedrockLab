@@ -1,0 +1,6 @@
+{
+  "name": "BedrockLab",
+  "description": "Mobile-friendly Minecraft Bedrock Edition add-on hub with install guides and a beginner-friendly comparison of add-ons vs. mods.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
