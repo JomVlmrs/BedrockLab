@@ -1,8 +1,8 @@
-name: Deploy BedrockLab to GitHub Pages
+name: Auto Deploy Website
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "master"]
   workflow_dispatch:
 
 permissions:
