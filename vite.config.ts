@@ -5,10 +5,26 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
+  const rawBase = (process.env.VITE_BASE_PATH || '/').trim();
+  const cleanSegment = rawBase.replace(/^\/+|\/+$/g, '');
+  const base = cleanSegment ? `/${cleanSegment}/` : '/';
+
   return {
+    base,
     plugins: [
       react(),
       tailwindcss(),
+      {
+        name: 'prefix-subpath-html-links',
+        apply: 'build',
+        transformIndexHtml(html: string): string {
+          if (base === '/') return html;
+          return html
+            .replace(/((?:href|src|content)=["'])\/favicon\.ico(["'])/g, `$1${base}favicon.ico$2`)
+            .replace(/(href=["'])\/(["'])/g, `$1${base}$2`)
+            .replace(/(href=["'])\/(downloads|guides|tools|wikis)(["'])/g, `$1${base}$2$3`);
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

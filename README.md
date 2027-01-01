@@ -26,6 +26,10 @@ npm run dev
 npm run build
 ```
 
+## GitHub Pages Deployment
+
+In your GitHub repository, go to **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**. Every push to `main` automatically builds and publishes the site with the correct URL base path.
+
 ## License
 
 Licensed under the [MIT License](LICENSE).

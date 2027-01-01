@@ -1410,6 +1410,7 @@ function startPanorama() {
 }
 
 // --- Shared Header Menu, Home Interactive Widgets & Seamless Zero-Blur Router ---
+const BASE_PATH = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
 const ROUTE_ORDER = ['/', '/downloads', '/guides', '/tools', '/wikis'];
 const ROUTE_FILES = {
   '/': '/index.html',
@@ -1418,6 +1419,18 @@ const ROUTE_FILES = {
   '/tools': '/tools.html',
   '/wikis': '/wikis.html',
 };
+
+function stripBase(pathname) {
+  if (BASE_PATH && (pathname === BASE_PATH || pathname.startsWith(`${BASE_PATH}/`))) {
+    return pathname.slice(BASE_PATH.length) || '/';
+  }
+  return pathname || '/';
+}
+
+function withBase(route) {
+  if (!BASE_PATH) return route;
+  return route === '/' ? `${BASE_PATH}/` : `${BASE_PATH}${route}`;
+}
 const INSTALL_GUIDES = {
   android: [
     {
@@ -1570,7 +1583,7 @@ function initHomeWidgets(root = document) {
 function normalizeRoute(href) {
   try {
     const u = new URL(href, window.location.href);
-    const cleaned = u.pathname.replace(/\/+$/, '') || '/';
+    const cleaned = stripBase(u.pathname).replace(/\/+$/, '') || '/';
     const withoutExt = cleaned.replace(/\.html$/i, '');
     if (withoutExt === '' || withoutExt === '/index') return '/';
     return ROUTE_ORDER.includes(withoutExt) ? withoutExt : null;
@@ -1652,15 +1665,16 @@ function initHeaderAndRouter() {
   };
 
   let currentRoute = normalizeRoute(window.location.href) || '/';
+  const canonicalPath = withBase(currentRoute);
   // Hide .html file extension immediately if opened directly via a *.html path
-  if (window.location.pathname !== currentRoute && ROUTE_ORDER.includes(currentRoute)) {
-    history.replaceState({ route: currentRoute }, '', currentRoute + window.location.search + window.location.hash);
+  if (window.location.pathname !== canonicalPath && ROUTE_ORDER.includes(currentRoute)) {
+    history.replaceState({ route: currentRoute }, '', canonicalPath + window.location.search + window.location.hash);
   }
   snapshotCurrentPage(currentRoute);
 
   const loadPage = async (route) => {
     if (pageCache.has(route)) return pageCache.get(route);
-    const fileUrl = ROUTE_FILES[route] || '/index.html';
+    const fileUrl = `${BASE_PATH}${ROUTE_FILES[route] || '/index.html'}`;
     const res = await fetch(fileUrl, { credentials: 'same-origin' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const text = await res.text();
@@ -1751,14 +1765,14 @@ function initHeaderAndRouter() {
       currentRoute = targetRoute;
 
       if (pushHistory) {
-        history.pushState({ route: targetRoute }, '', targetRoute);
+        history.pushState({ route: targetRoute }, '', withBase(targetRoute));
       }
 
       window.scrollTo({ top: 0, behavior: 'auto' });
       initHomeWidgets(main);
       playIncomingBlocks(main, direction);
     } catch {
-      window.location.href = targetRoute;
+      window.location.href = withBase(targetRoute);
     } finally {
       isNavigating = false;
     }
